@@ -1,0 +1,25 @@
+# PARVATI INDIA Invoice SaaS
+# Python dependencies
+
+# Web Framework
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+
+# Database
+SQLAlchemy==2.0.23
+
+# PDF Generation
+reportlab==4.0.7
+Pillow==10.3.0
+
+# HTTP Requests (for logo download)
+requests==2.31.0
+
+# Environment variables
+python-dotenv==1.0.0
+
+# Production WSGI Server
+gunicorn==22.0.0
+
+# For date/time handling
+python-dateutil==2.8.2

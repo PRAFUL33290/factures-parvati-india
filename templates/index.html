@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord - {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+        </h1>
+    </div>
+</div>
+
+{% if not email_configured %}
+<div class="alert alert-warning" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    <strong>Attention :</strong> La configuration email n'est pas complète. 
+    <a href="{{ url_for('settings') }}">Configurer l'email</a> pour pouvoir envoyer les factures.
+</div>
+{% endif %}
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Factures</h6>
+                        <h2 class="mb-0">{{ total_invoices }}</h2>
+                    </div>
+                    <i class="fas fa-file-invoice fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Chiffre d'affaires TTC</h6>
+                        <h2 class="mb-0">{{ "%.2f"|format(total_amount) }} €</h2>
+                    </div>
+                    <i class="fas fa-euro-sign fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Clients</h6>
+                        <h2 class="mb-0">{{ clients|length }}</h2>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">TVA (20%)</h6>
+                        <h2 class="mb-0">{{ "%.2f"|format(total_amount * 0.20 / 1.20) }} €</h2>
+                    </div>
+                    <i class="fas fa-percentage fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Factures récentes
+                </h5>
+                <a href="{{ url_for('list_invoices') }}" class="btn btn-sm btn-outline-primary">
+                    Voir tout
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_invoices %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>N° Facture</th>
+                                <th>Client</th>
+                                <th>Date</th>
+                                <th>Montant TTC</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in recent_invoices %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('view_invoice', invoice_id=invoice.id) }}">
+                                        {{ invoice.invoice_number }}
+                                    </a>
+                                </td>
+                                <td>{{ invoice.client.name }}</td>
+                                <td>{{ invoice.date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ "%.2f"|format(invoice.amount_ttc) }} €</td>
+                                <td>
+                                    {% if invoice.sent_at %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Envoyée
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-clock me-1"></i>Non envoyée
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('download_invoice', invoice_id=invoice.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" title="Télécharger">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">
+                    <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                    Aucune facture créée pour le moment.
+                    <br>
+                    <a href="{{ url_for('new_invoice') }}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus me-1"></i>Créer une facture
+                    </a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>Clients
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if clients %}
+                <ul class="list-group list-group-flush">
+                    {% for client in clients %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('view_client', client_id=client.id) }}">
+                            {{ client.name }}
+                        </a>
+                        <span class="badge bg-primary rounded-pill">
+                            {{ client.invoices|length }}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center">Aucun client.</p>
+                {% endif %}
+                <div class="mt-3 text-center">
+                    <a href="{{ url_for('new_client') }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-plus me-1"></i>Ajouter un client
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Actions rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('new_invoice') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Nouvelle facture
+                    </a>
+                    <a href="{{ url_for('new_client') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus me-2"></i>Nouveau client
+                    </a>
+                    <a href="{{ url_for('settings') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-cog me-2"></i>Paramètres
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
