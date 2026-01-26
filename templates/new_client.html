@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau Client - {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Tableau de bord</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('list_clients') }}">Clients</a></li>
+                <li class="breadcrumb-item active">Nouveau client</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Ajouter un nouveau client
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('new_client') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nom du client <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               placeholder="Ex: ASPM DANSE" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="website" class="form-label">Site web</label>
+                        <input type="url" class="form-control" id="website" name="website" 
+                               placeholder="https://example.com">
+                        <div class="form-text">Le site web sera affiché sur les factures.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="emails" class="form-label">Adresses email <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="emails" name="emails" 
+                               placeholder="email1@example.com, email2@example.com" required>
+                        <div class="form-text">Séparez les adresses email par des virgules.</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Ajouter le client
+                        </button>
+                        <a href="{{ url_for('list_clients') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informations
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Ajoutez un nouveau client pour pouvoir lui créer des factures.
+                </p>
+                <ul class="text-muted">
+                    <li>Le nom du client sera affiché sur les factures</li>
+                    <li>Le site web est optionnel mais recommandé</li>
+                    <li>Les emails seront utilisés pour envoyer les factures</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

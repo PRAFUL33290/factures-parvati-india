@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Facture {{ invoice.invoice_number }} - {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Tableau de bord</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('list_invoices') }}">Factures</a></li>
+                <li class="breadcrumb-item active">{{ invoice.invoice_number }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-invoice me-2"></i>Facture {{ invoice.invoice_number }}
+                </h5>
+                {% if invoice.sent_at %}
+                <span class="badge bg-success">
+                    <i class="fas fa-check me-1"></i>Envoyée
+                </span>
+                {% else %}
+                <span class="badge bg-warning text-dark">
+                    <i class="fas fa-clock me-1"></i>Non envoyée
+                </span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Client</h6>
+                        <p class="h5">
+                            <a href="{{ url_for('view_client', client_id=invoice.client.id) }}">
+                                {{ invoice.client.name }}
+                            </a>
+                        </p>
+                        {% if invoice.client.website %}
+                        <p>
+                            <a href="{{ invoice.client.website }}" target="_blank">
+                                <i class="fas fa-globe me-1"></i>{{ invoice.client.website }}
+                            </a>
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <h6 class="text-muted">Date</h6>
+                        <p class="h5">{{ invoice.date.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-4">
+                    <h6 class="text-muted">Description</h6>
+                    <p>{{ invoice.description }}</p>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6 offset-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td class="text-muted">Montant HT</td>
+                                <td class="text-end">{{ "%.2f"|format(invoice.amount_ht) }} €</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">TVA ({{ (invoice.tva_rate * 100)|int }}%)</td>
+                                <td class="text-end">{{ "%.2f"|format(invoice.amount_tva) }} €</td>
+                            </tr>
+                            <tr class="border-top">
+                                <td><strong>Total TTC</strong></td>
+                                <td class="text-end h4 text-primary">
+                                    <strong>{{ "%.2f"|format(invoice.amount_ttc) }} €</strong>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                {% if invoice.sent_at %}
+                <hr>
+                <div class="alert alert-success">
+                    <i class="fas fa-envelope me-2"></i>
+                    Facture envoyée le {{ invoice.sent_at.strftime('%d/%m/%Y à %H:%M') }}
+                    {% if invoice.sent_to %}
+                    <br><small>Destinataires : {{ invoice.sent_to }}</small>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('download_invoice', invoice_id=invoice.id) }}" 
+                       class="btn btn-primary">
+                        <i class="fas fa-download me-2"></i>Télécharger le PDF
+                    </a>
+                    
+                    {% if email_configured %}
+                    <form method="POST" action="{{ url_for('send_invoice', invoice_id=invoice.id) }}">
+                        <button type="submit" class="btn btn-success w-100"
+                                onclick="return confirm('Voulez-vous envoyer cette facture par email à {{ invoice.client.name }} ?')">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            {% if invoice.sent_at %}
+                            Renvoyer par email
+                            {% else %}
+                            Envoyer par email
+                            {% endif %}
+                        </button>
+                    </form>
+                    {% else %}
+                    <button class="btn btn-secondary" disabled title="Configuration email requise">
+                        <i class="fas fa-paper-plane me-2"></i>Envoyer par email
+                    </button>
+                    <small class="text-muted">
+                        <a href="{{ url_for('settings') }}">Configurer l'email</a> pour activer l'envoi.
+                    </small>
+                    {% endif %}
+                    
+                    <form method="POST" action="{{ url_for('regenerate_invoice', invoice_id=invoice.id) }}">
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-sync-alt me-2"></i>Régénérer le PDF
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Détails
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td class="text-muted">N° Facture</td>
+                        <td>{{ invoice.invoice_number }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Créée le</td>
+                        <td>{{ invoice.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    </tr>
+                    {% if invoice.updated_at != invoice.created_at %}
+                    <tr>
+                        <td class="text-muted">Modifiée le</td>
+                        <td>{{ invoice.updated_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-envelope me-2"></i>Destinataires
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for email in invoice.client.get_emails_list() %}
+                <p class="mb-1">
+                    <i class="fas fa-at text-muted me-2"></i>{{ email }}
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

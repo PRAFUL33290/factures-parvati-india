@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ client.name }} - {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Tableau de bord</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('list_clients') }}">Clients</a></li>
+                <li class="breadcrumb-item active">{{ client.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>{{ client.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Site web</h6>
+                        {% if client.website %}
+                        <p>
+                            <a href="{{ client.website }}" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i>{{ client.website }}
+                            </a>
+                        </p>
+                        {% else %}
+                        <p class="text-muted">Non renseigné</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Emails</h6>
+                        {% for email in client.get_emails_list() %}
+                        <p class="mb-1">
+                            <i class="fas fa-envelope me-2"></i>
+                            <a href="mailto:{{ email }}">{{ email }}</a>
+                        </p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-invoice me-2"></i>Factures ({{ invoices|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if invoices %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>N° Facture</th>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Montant TTC</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in invoices %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('view_invoice', invoice_id=invoice.id) }}">
+                                        {{ invoice.invoice_number }}
+                                    </a>
+                                </td>
+                                <td>{{ invoice.date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ invoice.description[:30] }}{% if invoice.description|length > 30 %}...{% endif %}</td>
+                                <td><strong>{{ "%.2f"|format(invoice.amount_ttc) }} €</strong></td>
+                                <td>
+                                    {% if invoice.sent_at %}
+                                    <span class="badge bg-success">Envoyée</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Non envoyée</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('download_invoice', invoice_id=invoice.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" title="Télécharger">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">
+                    Aucune facture pour ce client.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Statistiques
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td class="text-muted">Nombre de factures</td>
+                        <td class="text-end"><strong>{{ invoices|length }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Total TTC</td>
+                        <td class="text-end text-primary"><strong>{{ "%.2f"|format(total_amount) }} €</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Client depuis</td>
+                        <td class="text-end">{{ client.created_at.strftime('%d/%m/%Y') }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('new_invoice') }}?client_id={{ client.id }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Nouvelle facture
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
